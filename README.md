@@ -192,7 +192,7 @@ All tools support an optional `account_name` parameter for querying different IO
 The IONIX MCP server provides the following tools:
 
 ### Discovery & Assets
-- `get_discovery_org_assets` - Get organization assets with comprehensive filtering (technologies, IPs, ports, CVEs, etc.)
+- `get_discovery_org_assets` - Get organization assets with comprehensive filtering (technologies, IPs, FQDNs, ports, CVEs, etc.)
 - `get_discovery_certificates` - Get SSL/TLS certificates
 - `get_discovery_connections` - Get asset connections
 - `get_discovery_technologies` - Get technologies discovered on assets

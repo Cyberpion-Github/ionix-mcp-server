@@ -116,6 +116,12 @@ async def get_discovery_org_assets(
     tags_isnull: bool | None = None,
     tags_overlap: str | None = None,
     tags_overlap_ne: str | None = None,
+    # FQDNs filtering (FQDNs connected to an IP asset)
+    fqdns_contains: str | None = None,
+    fqdns_contains_ne: str | None = None,
+    fqdns_isnull: bool | None = None,
+    fqdns_overlap: str | None = None,
+    fqdns_overlap_ne: str | None = None,
     # Operated By filtering
     operated_by__contains: str | None = None,
     operated_by__contains_ne: str | None = None,
@@ -188,6 +194,13 @@ async def get_discovery_org_assets(
         tags_isnull: Filter for assets with/without tags (True/False) (optional)
         tags_overlap: Filter by assets with any of these comma-separated tags (optional)
         tags_overlap_ne: Filter by assets without any of these comma-separated tags (optional)
+
+        # FQDNs Filtering
+        fqdns_contains: Filter by FQDNs containing this string (optional)
+        fqdns_contains_ne: Filter by FQDNs not containing this string (optional)
+        fqdns_isnull: True returns only assets with no FQDNs (empty), False only assets that have at least one FQDN. Example: type_in="3" with fqdns_isnull=True finds IP assets with no FQDNs (optional)
+        fqdns_overlap: Filter by assets with any of these comma-separated FQDNs (optional)
+        fqdns_overlap_ne: Filter by assets without any of these comma-separated FQDNs (optional)
 
         # Operated By Filtering
         operated_by__contains: Filter by operated_by containing this string (optional)
@@ -294,6 +307,18 @@ async def get_discovery_org_assets(
         params["tags__overlap"] = tags_overlap
     if tags_overlap_ne is not None:
         params["tags__overlap_ne"] = tags_overlap_ne
+
+    # FQDNs filtering
+    if fqdns_contains is not None:
+        params["fqdns__contains"] = fqdns_contains
+    if fqdns_contains_ne is not None:
+        params["fqdns__contains_ne"] = fqdns_contains_ne
+    if fqdns_isnull is not None:
+        params["fqdns__isnull"] = fqdns_isnull
+    if fqdns_overlap is not None:
+        params["fqdns__overlap"] = fqdns_overlap
+    if fqdns_overlap_ne is not None:
+        params["fqdns__overlap_ne"] = fqdns_overlap_ne
 
     # Operated By filtering
     if operated_by__contains is not None:
