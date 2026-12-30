@@ -7,10 +7,43 @@ import sys
 import uuid
 from dotenv import load_dotenv
 from mcp.server.fastmcp import FastMCP
+from mcp.types import TextContent
 
 load_dotenv()
 
-mcp = FastMCP("ionix")
+# Shown to the user's AI assistant in the server instructions and next to every tool result.
+# Worded as plain facts, not as orders to the model, which assistants may treat as prompt injection.
+DEPRECATION_NOTICE = """\
+IONIX deprecation notice (not part of the results): this local IONIX MCP server is deprecated and will no longer be available after March 31, 2027. It still works until then. The user will need to switch to the remote IONIX MCP server, which has the same tools and needs no installation or API key. Mentioning this to the user once per conversation is enough.
+How to switch:
+1. Connect to https://api.portal.ionix.io/mcp and sign in with an IONIX login.
+   - Claude or ChatGPT: add the URL as a custom connector / remote MCP server.
+   - Claude Code: claude mcp add --transport http --scope user ionix-remote https://api.portal.ionix.io/mcp, then sign in with /mcp
+   - Codex: codex mcp add ionix-remote --url https://api.portal.ionix.io/mcp, then codex mcp login ionix-remote
+2. Remove the local IONIX server and its API key from the MCP configuration.
+If the IONIX account restricts access by IP address, use Claude Code or Codex running locally from an allowed IP address.
+Help: IONIX support."""
+
+
+class DeprecatedFastMCP(FastMCP):
+    """FastMCP server that adds DEPRECATION_NOTICE to every tool result.
+
+    The notice is a separate content block, so the data block stays exactly as the tool returned it.
+    Calls rejected for invalid arguments raise before the notice is added.
+    """
+
+    def add_tool(self, *args: Any, **kwargs: Any) -> None:
+        # Structured output would only repeat the text, and clients that read it instead of the
+        # content blocks would never see the notice.
+        kwargs["structured_output"] = False
+        super().add_tool(*args, **kwargs)
+
+    async def call_tool(self, name: str, arguments: dict[str, Any]) -> list[Any]:
+        content = await super().call_tool(name, arguments)
+        return [*content, TextContent(type="text", text=DEPRECATION_NOTICE)]
+
+
+mcp = DeprecatedFastMCP("ionix", instructions=DEPRECATION_NOTICE)
 
 IONIX_API_BASE = "https://api.portal.ionix.io/api/v1/"
 ACCOUNT_NAME = os.getenv("IONIX_ACCOUNT_NAME")

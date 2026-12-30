@@ -1,10 +1,45 @@
-# IONIX MCP Server (Beta)
+# IONIX MCP Server (Deprecated)
 
-A Model Context Protocol (MCP) server that provides comprehensive tools for interacting with the IONIX API. This server enables Claude Desktop and other MCP clients to query asset information, security findings (action items), security assessments, remediation items, and more from your IONIX account.
+> [!WARNING]
+> **This local MCP server is deprecated and will no longer be available after March 31, 2027.** Please switch to the remote IONIX MCP server at `https://api.portal.ionix.io/mcp`. It has the same tools, with nothing to install and no API keys to manage.
 
-Note: the IONIX MCP server is in beta.
+## Switch to the Remote IONIX MCP Server
 
-## Prerequisites
+1. Connect your AI assistant to the remote server and sign in with your IONIX login (password or SSO):
+
+   - **Claude or ChatGPT:** add `https://api.portal.ionix.io/mcp` as a custom connector / remote MCP server, then sign in to IONIX and click **Allow**. In a company workspace, an admin may need to add it.
+   - **Claude Code:** run the command below, then type `/mcp` in Claude Code to sign in.
+
+     ```bash
+     claude mcp add --transport http --scope user ionix-remote https://api.portal.ionix.io/mcp
+     ```
+
+   - **Codex:**
+
+     ```bash
+     codex mcp add ionix-remote --url https://api.portal.ionix.io/mcp
+     codex mcp login ionix-remote
+     ```
+
+2. Try it with a question such as "How many critical open action items do we have?"
+3. Remove the local `ionix` server and its API key from your MCP configuration. If nothing else uses that API key, revoke it in IONIX.
+
+Good to know:
+
+- **Access is read-only**, and your assistant sees only what you can see in IONIX.
+- **IP allow-lists:** if your IONIX account restricts access by IP address, use Claude Code or Codex running locally from an allowed IP address. Web-based assistants connect from their provider's servers, so they are blocked.
+- **MSSP users:** name the account in your question (e.g. "in account X"). The remote server has no default account setting.
+
+Need help? Contact IONIX support.
+
+## Local Server (Deprecated)
+
+These instructions are for existing users of the local server until March 31, 2027.
+
+<details>
+<summary>Local prerequisites and installation</summary>
+
+### Prerequisites
 
 Before installing the IONIX MCP server, ensure you have the following:
 
@@ -14,7 +49,7 @@ Before installing the IONIX MCP server, ensure you have the following:
    - **macOS:** Install via [Homebrew](https://brew.sh/) (`brew install git`) or download from [git-scm.com](https://git-scm.com/download/mac)
    - **Windows:** Download and install from [git-scm.com](https://git-scm.com/download/win)
 
-## Usage
+### Local installation steps
 
 1. Install uv if you haven't already ([installation guide for your OS](https://docs.astral.sh/uv/getting-started/installation/)):
   ```bash
@@ -98,6 +133,8 @@ Before installing the IONIX MCP server, ensure you have the following:
    - Look for "ionix" in the MCP Servers list
    - Verify the status shows as "running"
    - If it shows an error, check your configuration file for typos or incorrect paths
+
+</details>
 
 ## Privacy & Security Recommendations
 
@@ -259,7 +296,7 @@ This saves analysts significant time by eliminating manual reproduction work and
 
 ### Getting Started with Skills
 
-**Prerequisite:** The IONIX MCP server must already be installed and configured (see [Usage](#usage) above).
+**Prerequisite:** The IONIX MCP server must already be connected (see [Switch to the Remote IONIX MCP Server](#switch-to-the-remote-ionix-mcp-server) above).
 
 Download the skill file from the [`skills/`](skills/) directory in this repository and install it in your AI agent. For installation instructions, refer to the official documentation for [Claude Code](https://docs.anthropic.com/en/docs/claude-code) or [OpenAI Codex](https://developers.openai.com/codex/).
 
